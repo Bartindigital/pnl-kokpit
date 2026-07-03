@@ -1,0 +1,138 @@
+# =====================================================================
+# pnl-kokpit - konfiguracja firmy (jedno źródło prawdy dla wszystkich
+# skryptów). Plik generowany przez wizard skilla; edycja ręczna jest OK.
+# Po zmianach strukturalnych (kategorie, moduły, waluty) uruchom:
+#   python3 scripts/build_sheet.py
+# =====================================================================
+wersja: 1
+
+firma:
+  nazwa: "Twoja Firma Sp. z o.o."
+  forma: spzoo            # spzoo | jdg
+  nip: "1234567890"       # NIP firmy - do wykrywania przelewów własnych
+  wlasciciel: "Imię Nazwisko"  # do wykrywania wynagrodzenia i dopłat właściciela
+
+start: "2026-01"          # pierwszy miesiąc kokpitu; arkusz obejmuje cały ten rok
+
+arkusz:
+  sheet_key: ""           # ID arkusza Google (z URL, między /d/ a /edit)
+  gsa_json: "~/.config/pnl-kokpit/gsa.json"   # klucz service account (poza projektem!)
+
+bank:
+  nazwa: ing              # nazwa parsera w parsers/ (np. ing); inny bank -> protokół agentowy
+  subkonta:               # końcówka numeru rachunku (z wyciągu) -> nazwa subkonta
+    "0000": PLN
+    # "1111": EUR
+  vat_split: true         # rachunek VAT (split payment) - transfery rVAT tylko w saldach
+
+waluty: [PLN]             # waluty faktur/kont (dropdown w arkuszu), np. [PLN, EUR, USD]
+domyslny_vat: "23%"       # do szacowania netto z pozycji bez faktury
+
+# Kategorie kosztów (dropdown + zakładka "Koszty wg kategorii").
+# Dodawaj/usuwaj swobodnie - to Twoja lista.
+kategorie:
+  - "Oprogramowanie / SaaS"
+  - "Usługi obce / Podwykonawcy"
+  - "Księgowość"
+  - "Marketing i reklama"
+  - "Leasing i samochód"
+  - "Paliwo"
+  - "Telekomunikacja"
+  - "Podróże i hotele"
+  - "Sprzęt / IT"
+  - "Biuro i materiały"
+  - "Wyżywienie / reprezentacja"
+  - "Prowizje płatnicze"
+  - "Opłaty bankowe"
+  - "Podatki i ZUS"
+  - "Wynagrodzenie właściciela"
+  - "Inne"
+
+# Fragment tekstu (kontrahent/tytuł, małe litery) -> kategoria.
+# Do automatycznej kategoryzacji kosztów z wyciągu i propozycji dla faktur.
+frazy_kategorii:
+  orlen: "Paliwo"
+  shell: "Paliwo"
+  "bp-": "Paliwo"
+  "circle k": "Paliwo"
+  orange: "Telekomunikacja"
+  play: "Telekomunikacja"
+  t-mobile: "Telekomunikacja"
+  booking: "Podróże i hotele"
+  airbnb: "Podróże i hotele"
+  hotel: "Podróże i hotele"
+  google: "Oprogramowanie / SaaS"
+  adobe: "Oprogramowanie / SaaS"
+  openai: "Oprogramowanie / SaaS"
+  anthropic: "Oprogramowanie / SaaS"
+  microsoft: "Oprogramowanie / SaaS"
+  dropbox: "Oprogramowanie / SaaS"
+  leasing: "Leasing i samochód"
+  zus: "Podatki i ZUS"
+  "urząd skarb": "Podatki i ZUS"
+  skarbow: "Podatki i ZUS"
+  stripe: "Prowizje płatnicze"
+  "opłata za prowadzenie": "Opłaty bankowe"
+  "biuro rachunkowe": "Księgowość"
+
+# Kategorie, które nigdy nie mają faktury zakupowej
+# (nie trafiają na listę "braki - do uzupełnienia").
+kategorie_bez_fv:
+  - "Opłaty bankowe"
+  - "Podatki i ZUS"
+  - "Wynagrodzenie właściciela"
+  - "Prowizje płatnicze"
+
+# Kategorie zwolnione z VAT (pozycje bez FV: netto = brutto, VAT 0).
+kategorie_bez_vat: []
+
+# Moduły opcjonalne - włączaj to, co dotyczy Twojej firmy.
+moduly:
+  # Wynagrodzenie/wypłaty właściciela: osobna kategoria, dashboard pokazuje
+  # zysk PRZED i PO wynagrodzeniu. Przelewy wykrywane po frazach + nazwisku.
+  wynagrodzenie_wlasciciela:
+    enabled: false
+    frazy: ["wynagrodzenie"]
+
+  # Kolumna "Charakter" (Firmowy/Prywatny/Mieszany) + metryka kosztów prywatnych.
+  charakter: false
+
+  # Kategorie domyślnie oznaczane jako Prywatny (wymaga moduł charakter).
+  kategorie_prywatne: []
+
+  # Wypłaty z bankomatu = pożyczka właściciela (zwrotna), POZA kosztami.
+  pozyczka_bankomat:
+    enabled: false
+    frazy: ["wypłata gotówki", "bankomat", "planet cash"]
+
+  # Płatności Stripe: payout rozlicza faktury wskazanych klientów,
+  # prowizja (różnica FV - payout) księgowana jako koszt.
+  stripe:
+    enabled: false
+    klienci: []
+    kategoria_prowizji: "Prowizje płatnicze"
+
+  # Zakładka "Klienci" (przychody per klient).
+  klienci: true
+
+  # Wiersze VAT należny/naliczony/saldo na dashboardzie (pogląd - realny VAT liczy księgowość).
+  vat_poglad: true
+
+# Metryka niestandardowa: marża z wyłączeniem wybranych kategorii
+# (np. "ile zarabia firma bez kosztów samochodu"). Koszty prywatne/mieszane
+# są wyłączane automatycznie, jeśli moduł charakter jest włączony.
+marza_core:
+  enabled: false
+  nazwa: "Marża core"
+  wyklucz_kategorie: []
+
+# Fragment nazwy kontrahenta (małe litery) -> ładna nazwa w arkuszu.
+aliasy_kontrahentow: {}
+
+# Dostawcy bez VAT (osoby prywatne / działalność nierejestrowana - rachunek, nie faktura).
+dostawcy_bez_vat: []
+
+# Ręczne nadpisania (używaj oszczędnie; Claude edytuje na Twoją prośbę).
+nadpisania:
+  daty_faktur: {}         # "nr FV": "YYYY-MM-DD" - inna data ujęcia (memoriał)
+  platnosci: []           # - {invoice: "nr FV", pay_date: "YYYY-MM-DD", pay_amount: 0.00, pay_frag: "fragment kontrahenta"}

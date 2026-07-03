@@ -1,0 +1,84 @@
+# {{FIRMA}} - kokpit finansowy P&L (czytaj na starcie)
+
+Prywatny P&L firmy **{{FIRMA}}** - kokpit kasowy w Google Sheets. Nie zastępuje
+księgowości; odzwierciedla realne finanse firmy. Zbudowany skillem `pnl-kokpit`.
+
+---
+
+## TYLKO LOKALNIE - NIGDY NIE PUSHOWAĆ
+
+**Ten projekt zawiera prywatne dane finansowe. Nie wolno go wypchnąć na żadne zdalne git.**
+- Nie: `git remote add ...`, `git push`.
+- Lokalny git (commity na dysku) jest OK - to tylko historia u użytkownika.
+- Zabezpieczenie: brak remote + hook `.git/hooks/pre-push` blokujący push. Nie usuwaj go.
+- Dane wrażliwe (PDF/XML/CSV wyciągi i faktury, `data/`) są w `.gitignore` - nie commitować.
+
+---
+
+## Dostęp do arkusza
+
+Arkusz **{{FIRMA}} - P&L**: {{SHEET_URL}}
+(na Google Drive użytkownika; dostęp przez **service account + gspread**).
+
+- Klucz service account: ścieżka w `config.yaml` (`arkusz.gsa_json`).
+- Venv projektu (ma `gspread` + `pymupdf` + `pyyaml`): `source .venv/bin/activate`.
+- Szybki test dostępu:
+```bash
+source .venv/bin/activate
+python3 -c "import yaml,gspread; c=yaml.safe_load(open('config.yaml')); \
+print([w.title for w in gspread.service_account(filename=c['arkusz']['gsa_json'].replace('~','$HOME')).open_by_key(c['arkusz']['sheet_key']).worksheets()])"
+```
+
+---
+
+## Workflow comiesięczny
+
+Pełna instrukcja jest w skillu **pnl-kokpit** (`references/runbook.md`). W skrócie:
+
+1. Utwórz folder miesiąca `YYYY-MM/` z podfolderami `koszty/` i `przychody/` - wrzuć
+   faktury (najlepiej KSeF XML; PDF też działa). Wyciąg bankowy ({{BANK}}) wrzuć
+   bezpośrednio do `YYYY-MM/`.
+2. Powiedz: **"rozlicz <miesiąc>"** - Claude uruchomi pipeline:
+
+To NIE jest jeden gotowy skrypt - dwa kroki są RĘCZNE (agentowe) i Claude musi je wykonać
+sam między komendami. Kolejność:
+
+```bash
+source .venv/bin/activate && cd scripts
+python3 parse_statement.py --month YYYY-MM       # wyciąg -> transakcje
+```
+`# >>> KROK AGENTOWY (ręczny): zbuduj data/months/YYYY-MM/statement_oracle.json`
+`#     z podsumowania wyciągu (runbook Krok 2) - checks.py niżej go WYMAGA`
+```bash
+python3 checks.py statement --month YYYY-MM      # MUSI: OK
+python3 parse_ksef_xml.py --month YYYY-MM        # faktury XML (jeśli są)
+python3 extract_invoices_text.py --month YYYY-MM # PDF -> tekst (SAM zrzut, bez ekstrakcji danych)
+```
+`# >>> KROK AGENTOWY (ręczny): wyekstrahuj faktury PDF z invoices_text/{cost,revenue}/`
+`#     do data/months/YYYY-MM/invoices.json wg schematu (runbook "Ekstrakcja faktur PDF")`
+```bash
+python3 checks.py invoices --month YYYY-MM       # MUSI: OK
+python3 reconcile.py                             # matching, salda, braki (diff 0.00)
+python3 build_sheet.py && python3 push_rows.py   # struktura + dane
+python3 report.py                                # raport miesiąca
+```
+
+**Zasada twarda:** żadna liczba nie idzie do arkusza, jeśli `checks.py` / salda nie przeszły.
+
+---
+
+## Zasady modelu (skrót; pełne w skillu references/model-finansowy.md)
+
+- Wynik **memoriałowo, wg daty wystawienia faktury**; wyciąg = status zapłaty +
+  wynik gotówkowy + kontrola sald + flaga braku FV.
+- Wpływ klienta bez faktury w arkuszu -> przychód po dacie wpływu, flaga "bez FV".
+- FX i przelewy własne / rachunek VAT -> tylko salda, poza P&L.
+- Wpływ od właściciela -> finansowanie (poza P&L). Wynagrodzenie -> osobna kategoria.
+- Kurs -> PLN: średni NBP z dnia transakcji (cache w `data/fx_cache.json`).
+
+## Konfiguracja
+
+Cała konfiguracja firmy jest w **`config.yaml`** (kategorie, moduły, metryki, konta).
+Po zmianach strukturalnych: `python3 scripts/build_sheet.py`.
+Trwałe korekty (aliasy kontrahentów, nadpisania dat/płatności) -> `config.yaml`,
+nie ręcznie w arkuszu (push nadpisuje wiersze).

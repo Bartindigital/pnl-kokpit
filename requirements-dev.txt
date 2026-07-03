@@ -1,0 +1,5 @@
+pytest>=8
+PyYAML>=6
+gspread>=6
+PyMuPDF>=1.24
+certifi

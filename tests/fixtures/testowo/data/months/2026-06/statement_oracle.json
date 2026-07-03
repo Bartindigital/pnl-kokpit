@@ -1,0 +1,17 @@
+{
+  "sums": {
+    "debit": {
+      "PLN": {"total": 5695.00, "count": 7},
+      "EUR": {"total": 100.00, "count": 1}
+    },
+    "credit": {
+      "PLN": {"total": 19925.00, "count": 6},
+      "EUR": {"total": 1000.00, "count": 1}
+    }
+  },
+  "balances": {
+    "PLN": {"opening": 10000.00, "closing": 24130.00},
+    "EUR": {"opening": 0.00, "closing": 900.00},
+    "PLN-VAT": {"opening": 0.00, "closing": 100.00}
+  }
+}

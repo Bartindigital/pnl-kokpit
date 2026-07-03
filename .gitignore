@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.DS_Store
+
+# Lokalne harnessy E2E - odwołują się do prywatnego projektu źródłowego i ścieżek
+# użytkownika (realne końcówki kont, klucz SA). NIE publikować.
+tests/e2e/
+
+# Wewnętrzne dokumenty projektowe (design/plan) - zawierają odniesienia do
+# prywatnego projektu źródłowego i nazw klientów. Zostają lokalnie, nie publikować.
+docs/specs/
+docs/plans/
+
+# Lokalny wynik reviewu (nie publikować)
+.review-local/

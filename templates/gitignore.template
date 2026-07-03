@@ -1,0 +1,12 @@
+# Dane wrażliwe - NIGDY do gita (prywatne finanse firmy)
+*.pdf
+*.PDF
+*.xml
+*.csv
+data/
+
+# Środowisko
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

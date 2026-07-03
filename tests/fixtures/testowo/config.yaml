@@ -1,0 +1,69 @@
+wersja: 1
+firma:
+  nazwa: "Testowo Sp. z o.o."
+  forma: spzoo
+  nip: "0000000000"
+  wlasciciel: "Jan Testowy"
+start: "2026-06"
+arkusz:
+  sheet_key: ""
+  gsa_json: "~/.config/pnl-kokpit/gsa.json"
+bank:
+  nazwa: ing
+  subkonta:
+    "1111": PLN
+    "2222": EUR
+  vat_split: true
+waluty: [PLN, EUR]
+domyslny_vat: "23%"
+kategorie:
+  - "Oprogramowanie / SaaS"
+  - "Usługi obce / Podwykonawcy"
+  - "Księgowość"
+  - "Leasing i samochód"
+  - "Paliwo"
+  - "Telekomunikacja"
+  - "Prowizje płatnicze"
+  - "Opłaty bankowe"
+  - "Podatki i ZUS"
+  - "Zdrowie"
+  - "Wynagrodzenie właściciela"
+  - "Inne"
+frazy_kategorii:
+  orlen: "Paliwo"
+  orange: "Telekomunikacja"
+  saasownia: "Oprogramowanie / SaaS"
+  "biuro rachunkowe": "Księgowość"
+  terapia: "Zdrowie"
+kategorie_bez_fv:
+  - "Opłaty bankowe"
+  - "Podatki i ZUS"
+  - "Wynagrodzenie właściciela"
+  - "Prowizje płatnicze"
+kategorie_bez_vat:
+  - "Zdrowie"
+moduly:
+  wynagrodzenie_wlasciciela:
+    enabled: true
+    frazy: ["wynagrodzenie"]
+  charakter: true
+  kategorie_prywatne: ["Zdrowie"]
+  pozyczka_bankomat:
+    enabled: true
+    frazy: ["wypłata gotówki", "bankomat", "planet cash"]
+  stripe:
+    enabled: true
+    klienci: ["Klient Zagraniczny FZ-LLC"]
+    kategoria_prowizji: "Prowizje płatnicze"
+  klienci: true
+  vat_poglad: true
+marza_core:
+  enabled: true
+  nazwa: "Marża core"
+  wyklucz_kategorie: ["Leasing i samochód", "Paliwo"]
+aliasy_kontrahentow:
+  "acme": "ACME Software"
+dostawcy_bez_vat: ["kowalska"]
+nadpisania:
+  daty_faktur: {}
+  platnosci: []

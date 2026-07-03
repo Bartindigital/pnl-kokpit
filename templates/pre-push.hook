@@ -1,0 +1,7 @@
+#!/bin/sh
+# pnl-kokpit: blokada pushu - ten projekt zawiera prywatne dane finansowe.
+echo "=================================================================="
+echo " BLOKADA: projekt finansowy pnl-kokpit nie może iść na zdalne repo."
+echo " Git jest tu tylko lokalną historią. Nie usuwaj tego hooka."
+echo "=================================================================="
+exit 1
